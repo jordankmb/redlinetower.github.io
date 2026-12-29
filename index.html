@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDLINE TOWER — Unit Lookup</title>
+  <style>
+    :root { --bg:#0b0d12; --card:#131722; --red:#ff2a3c; --text:#f3f5f8; --muted:#9aa3b2; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); display:flex; justify-content:center; padding:40px 16px; }
+    .box { width:100%; max-width:520px; background:var(--card); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px; }
+    h1 { margin:0 0 6px; color:var(--red); letter-spacing:0.06em; }
+    p { margin:0 0 18px; color:var(--muted); font-size:14px; }
+    .row { display:flex; gap:8px; }
+    input { flex:1; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:#0e121a; color:var(--text); }
+    button { padding:12px 18px; border-radius:10px; border:0; background:var(--red); color:#fff; font-weight:700; cursor:pointer; }
+    .result { margin-top:20px; padding:16px; border-radius:12px; background:#0e121a; border:1px solid rgba(255,255,255,0.06); display:none; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); font-size:12px; margin:4px 4px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>REDLINE TOWER</h1>
+    <p>Enter your TikTok username to check your Unit, Garage & Penthouse.</p>
+    <div class="row">
+      <input id="nameInput" placeholder="e.g. alex_racer" />
+      <button onclick="lookup()">Search</button>
+    </div>
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ytxetodpyboncmeuqjbi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_k-UWvbT5a7T77ME7RWEgZg_ibVYnZ77";
+
+    async function lookup() {
+      const user = document.getElementById("nameInput").value.trim().toLowerCase();
+      const box = document.getElementById("result");
+      if (!user) return;
+      box.style.display = "block";
+      box.innerHTML = "Searching...";
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/players?username=eq.${encodeURIComponent(user)}&select=*`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      const data = await res.json();
+
+      if (!data.length) {
+        box.innerHTML = `No unit found for <b>@${user}</b>. Comment <b>"unit"</b> in our next LIVE to claim yours!`;
+        return;
+      }
+      const p = data[0];
+      box.innerHTML = `
+        <div style="font-size:18px;font-weight:800;">@${p.username} • Unit #${p.unit_id}</div>
+        <div style="color:#9aa3b2;margin:4px 0 12px;">Rank: <b>${p.rank}</b> • ${p.xp} XP</div>
+        <div><b>Garage Level ${p.garage_level}</b></div>
+        <div>${(p.mods.length ? p.mods : ["stock_setup"]).map(m => `<span class="pill">${m}</span>`).join("")}</div>
+        <div style="margin-top:12px;"><b>Penthouse Level ${p.penthouse_level}</b></div>
+        <div>${(p.perks.length ? p.perks : ["base_room"]).map(k => `<span class="pill">${k}</span>`).join("")}</div>
+      `;
+    }
+  </script>
+</body>
+</html>
